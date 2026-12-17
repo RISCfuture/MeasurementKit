@@ -1,29 +1,14 @@
 name: Periphery
+
 on:
   push:
     branches: [main]
   pull_request:
+
 jobs:
   periphery:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - name: Record toolchain version
-        id: swift
-        run: |
-          toolchain=$(swift --version)
-          digest=$(printf '%s' "$toolchain" | shasum | cut -d' ' -f1)
-          [ -n "$digest" ] || { echo "could not determine Swift toolchain version"; exit 1; }
-          echo "version=$digest" >> "$GITHUB_OUTPUT"
-      - name: Cache SwiftPM build products
-        uses: actions/cache@v6.1.0
-        with:
-          path: |
-            .build
-            ~/.cache/org.swift.swiftpm
-            ~/Library/Caches/org.swift.swiftpm
-          key: swiftpm-periphery-macos-latest-${{ steps.swift.outputs.version }}-${{ hashFiles('Package.resolved') }}
-      - name: Install Periphery
-        run: brew install periphery
-      - name: Run Periphery
-        run: periphery scan --strict -- --build-system native
+    uses: RISCfuture/ci-workflows/.github/workflows/periphery.yml@1.3.0
+    permissions:
+      contents: read
+    secrets:
+      PERIPHERY_TOKEN: ${{ secrets.PERIPHERY_TOKEN }}
